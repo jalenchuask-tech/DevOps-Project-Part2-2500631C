@@ -1,12 +1,92 @@
+<!DOCTYPE html>
 <html>
-
 <head>
-    <title>DVOPS - Recipe Manager Web App</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Manager Web App</title>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    
+    <script src="js/add-recipe.js"></script>
+    <link rel="stylesheet" href="css/styles.css">
 </head>
 
 <body>
-    Welcome to our Recipe Manager Web Application. In this application,
-    users will get to manage recipes.
-</body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <img src="images/logo.png">
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+            </div>
+            <div class="col-md-2">
+                <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#recipeModal">
+                    Add Recipe
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal -->
+    <div class="modal fade" id="recipeModal" tabindex="-1" role="dialog" aria-labelledby="recipeModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="recipeModalLabel">Add New Recipe</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <form>
+              <div class="form-group">
+                <label for="name">Recipe Name</label>
+                <input type="text" class="form-control" id="name" placeholder="Enter recipe name">
+              </div>
+              <div class="form-group">
+                <label for="description">Description</label>
+                <input type="text" class="form-control" id="description" placeholder="Enter short description">
+              </div>
+              <div class="form-group">
+                <label for="prepTime">Prep Time (minutes)</label>
+                <input type="number" class="form-control" id="prepTime" placeholder="Enter preparation time in minutes">
+              </div>
+              <div class="form-group">
+                <label for="owner">Owner</label>
+                <input type="email" class="form-control" id="owner" placeholder="Enter recipe owner email">
+              </div>
 
+              <label>Ingredients</label>
+              <div id="ingredientsContainer">
+                <div class="form-row ingredient-row mb-2">
+                  <div class="col-md-5">
+                    <input type="text" class="form-control ing-name" placeholder="Ingredient name (e.g., Flour)">
+                  </div>
+                  <div class="col-md-3">
+                    <input type="number" class="form-control ing-quantity" step="any" placeholder="Qty (e.g., 200)">
+                  </div>
+                  <div class="col-md-3">
+                    <input type="text" class="form-control ing-unit" placeholder="Unit (g, ml, cup...)">
+                  </div>
+                  <div class="col-md-1">
+                    <!-- First row has no delete button so at least 1 ingredient stays -->
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-sm btn-outline-secondary mt-1" onclick="addIngredientField()">
+                + Add Another Ingredient
+              </button>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" onclick="addRecipe()">Add New Recipe</button>
+          </div>
+        </div>
+      </div>
+    </div>
+</body>
 </html>

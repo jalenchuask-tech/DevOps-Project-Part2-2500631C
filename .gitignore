@@ -1,3 +1,6 @@
+# JSON data files
+utils/recipes.json
+
 # Logs
 logs
 *.log
