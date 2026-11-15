@@ -10,6 +10,9 @@ app.use(express.static("./public"));
 const { addRecipe } = require('./utils/AddRecipeUtil');
 app.post('/add-recipe', addRecipe);
 
+const { updateRecipeStatus } = require('./utils/UpdateRecipeStatusUtil');
+app.patch('/update-recipe-status/:id', updateRecipeStatus);
+
 app.get('/', (req, res) => {
     res.sendFile(__dirname + "/public/" + startPage);
 })
