@@ -1,0 +1,71 @@
+[
+  {
+    "name": "Pancakes",
+    "description": "Fluffy homemade breakfast pancakes",
+    "prepTime": 20,
+    "owner": "chef@example.com",
+    "ingredients": [
+      {
+        "name": "Flour",
+        "quantity": 200,
+        "unit": "g",
+        "mandatory": true
+      },
+      {
+        "name": "Vanilla Extract",
+        "quantity": 1,
+        "unit": "tsp",
+        "mandatory": false
+      }
+    ],
+    "id": "1731312000000123"
+  },
+  {
+    "name": "Chocolate Chip Cookies",
+    "description": "Classic chewy homemade chocolate chip cookies",
+    "prepTime": 25,
+    "owner": "baker@example.com",
+    "ingredients": [
+      {
+        "name": "All-Purpose Flour",
+        "quantity": 250,
+        "unit": "g",
+        "mandatory": true
+      },
+      {
+        "name": "Sugar",
+        "quantity": 1,
+        "unit": "cup",
+        "mandatory": true
+      },
+      {
+        "name": "Chocolate Chips",
+        "quantity": 150,
+        "unit": "g",
+        "mandatory": false
+      }
+    ],
+    "id": "1794385072339720"
+  },
+  {
+    "name": "chicken rice",
+    "description": "fragrant rice with steamed chicken",
+    "prepTime": 30,
+    "owner": "test@gmail.com",
+    "ingredients": [
+      {
+        "name": "chicken",
+        "quantity": 200,
+        "unit": "g",
+        "mandatory": false
+      },
+      {
+        "name": "rice",
+        "quantity": 100,
+        "unit": "g",
+        "mandatory": false
+      }
+    ],
+    "id": "1794579643672613"
+  }
+]
