@@ -13,6 +13,9 @@ app.post('/add-recipe', addRecipe);
 const { updateRecipe } = require('./utils/UpdateRecipeUtil');
 app.put('/update-recipe/:id', updateRecipe);
 
+const { deleteRecipe } = require('./utils/DeleteRecipeUtil');
+app.delete('/delete-recipe/:id', deleteRecipe);
+
 app.get('/', (req, res) => {
     res.sendFile(__dirname + "/public/" + startPage);
 })
