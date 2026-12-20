@@ -2,8 +2,9 @@ const { Recipe } = require('../models/Recipe');
 const fs = require('fs').promises;
 const path = require('path');
 
-const RECIPES_FILE = path.join('utils', 'recipes.json');
-const TEMPLATE_FILE = path.join('utils', 'recipes.template.json');
+const RECIPES_FILE =
+    process.env.RECIPES_FILE ||
+    path.join('utils', 'recipes.json'); const TEMPLATE_FILE = path.join('utils', 'recipes.template.json');
 
 const VALID_UNITS = ['g', 'kg', 'ml', 'l', 'cup', 'tbsp', 'tsp', 'pcs'];
 
