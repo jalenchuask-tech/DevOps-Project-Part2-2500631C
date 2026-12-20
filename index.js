@@ -26,8 +26,11 @@ app.get('/view-recipes', async (req, res) => {
     try {
         let data;
         try {
-            data = await fs.readFile(path.join('utils', 'recipes.json'), 'utf8');
-        } catch (e) {
+            data = await fs.readFile(
+                process.env.RECIPES_FILE ||
+                path.join('utils', 'recipes.json'),
+                'utf8'
+            );        } catch (e) {
             if (e.code !== 'ENOENT') throw e;
             data = await fs.readFile(path.join('utils', 'recipes.template.json'), 'utf8');
         }
@@ -37,10 +40,12 @@ app.get('/view-recipes', async (req, res) => {
     }
 });
 
-server = app.listen(PORT, function () {
-    const address = server.address();
-    const baseUrl = `http://${address.address == "::" ? 'localhost' :
-        address.address}:${address.port}`;
-    console.log(`Demo project at: ${baseUrl}`);
-});
-module.exports = { app, server }
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(
+            `Demo project at: http://localhost:${PORT}`
+        );
+    });
+}
+
+module.exports = { app };
