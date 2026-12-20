@@ -1,7 +1,6 @@
 const fs = require('fs').promises;
 const { addRecipe } = require('../utils/AddRecipeUtil');
 
-// Simulate file operations.
 jest.mock('fs', () => ({
     promises: {
         readFile: jest.fn(),
@@ -73,11 +72,9 @@ describe('Add Recipe Unit Tests', () => {
         await addRecipe({ body }, res);
 
         expect(res.status).toHaveBeenCalledWith(400);
-
         expect(res.json).toHaveBeenCalledWith({
             message: 'All recipe details are required!'
         });
-
         expect(fs.writeFile).not.toHaveBeenCalled();
     });
 
@@ -90,11 +87,9 @@ describe('Add Recipe Unit Tests', () => {
         await addRecipe({ body }, res);
 
         expect(res.status).toHaveBeenCalledWith(400);
-
         expect(res.json).toHaveBeenCalledWith({
             message: 'Preparation time must be a number greater than 0!'
         });
-
         expect(fs.writeFile).not.toHaveBeenCalled();
     });
 
@@ -107,11 +102,9 @@ describe('Add Recipe Unit Tests', () => {
         await addRecipe({ body }, res);
 
         expect(res.status).toHaveBeenCalledWith(400);
-
         expect(res.json).toHaveBeenCalledWith({
             message: 'Please enter a valid email address for owner!'
         });
-
         expect(fs.writeFile).not.toHaveBeenCalled();
     });
 
@@ -124,11 +117,9 @@ describe('Add Recipe Unit Tests', () => {
         await addRecipe({ body }, res);
 
         expect(res.status).toHaveBeenCalledWith(400);
-
         expect(res.json).toHaveBeenCalledWith({
             message: 'At least one ingredient is required!'
         });
-
         expect(fs.writeFile).not.toHaveBeenCalled();
     });
 
@@ -141,11 +132,9 @@ describe('Add Recipe Unit Tests', () => {
         await addRecipe({ body }, res);
 
         expect(res.status).toHaveBeenCalledWith(400);
-
         expect(res.json).toHaveBeenCalledWith({
             message: 'Ingredient quantity must be greater than 0!'
         });
-
         expect(fs.writeFile).not.toHaveBeenCalled();
     });
 
@@ -158,11 +147,9 @@ describe('Add Recipe Unit Tests', () => {
         await addRecipe({ body }, res);
 
         expect(res.status).toHaveBeenCalledWith(400);
-
         expect(res.json).toHaveBeenCalledWith({
             message: 'Invalid ingredient unit type!'
         });
-
         expect(fs.writeFile).not.toHaveBeenCalled();
     });
 
@@ -180,11 +167,9 @@ describe('Add Recipe Unit Tests', () => {
         await addRecipe({ body }, res);
 
         expect(res.status).toHaveBeenCalledWith(400);
-
         expect(res.json).toHaveBeenCalledWith({
             message: 'Duplicate ingredients are not allowed!'
         });
-
         expect(fs.writeFile).not.toHaveBeenCalled();
     });
 
@@ -200,5 +185,30 @@ describe('Add Recipe Unit Tests', () => {
         }, res);
 
         expect(res.status).toHaveBeenCalledWith(500);
+    });
+
+    it('should use the template when the recipe file is missing', async () => {
+        const error = new Error('File not found');
+        error.code = 'ENOENT';
+
+        fs.readFile
+            .mockRejectedValueOnce(error)
+            .mockResolvedValueOnce('[]');
+
+        const res = mockResponse();
+
+        await addRecipe({
+            body: validRecipe()
+        }, res);
+
+        expect(res.status).toHaveBeenCalledWith(201);
+        expect(fs.readFile).toHaveBeenCalledTimes(2);
+        expect(fs.writeFile).toHaveBeenCalledTimes(1);
+
+        const savedRecipes = JSON.parse(
+            fs.writeFile.mock.calls[0][1]
+        );
+
+        expect(savedRecipes[0].name).toBe('Pancakes');
     });
 });
