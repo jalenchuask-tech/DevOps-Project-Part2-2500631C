@@ -4,7 +4,8 @@
   "description": "This is project part 1 scm of DVOPs",
   "main": "index.js",
   "scripts": {
-    "test": "jest --verbose"
+    "test": "jest --verbose",
+    "test-frontend": "playwright test"
   },
   "repository": {
     "type": "git",
@@ -24,6 +25,7 @@
     "fs": "^0.0.1-security"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "jest": "^29.7.0",
     "supertest": "^7.3.2"
   }
