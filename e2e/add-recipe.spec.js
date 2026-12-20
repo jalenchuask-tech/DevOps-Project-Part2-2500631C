@@ -1,7 +1,7 @@
 const {
     test,
     expect
-} = require('@playwright/test');
+} = require('./fixtures');
 
 const fs = require('fs');
 const path = require('path');
