@@ -1,0 +1,19 @@
+{
+    "mutate": [
+        "utils/AddRecipeUtil.js"
+    ],
+    "testRunner": "jest",
+    "jest": {
+        "projectType": "custom",
+        "configFile": "jest.stryker.config.js"
+    },
+    "reporters": [
+        "clear-text",
+        "html",
+        "progress"
+    ],
+    "concurrency": 2,
+    "htmlReporter": {
+        "fileName": "reports/mutation/index.html"
+    }
+}
