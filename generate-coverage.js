@@ -101,6 +101,37 @@ async function generateCoverage() {
     reports.create('html').execute(context);
     reports.create('lcov').execute(context);
     reports.create('text').execute(context);
+
+    // Minimum frontend coverage requirements.
+    const thresholds = {
+        statements: 90,
+        branches: 90,
+        functions: 90,
+        lines: 90
+    };
+
+    // Get coverage results from Istanbul.
+    const summary = coverageMap.getCoverageSummary().data;
+
+    const failures = [];
+
+    for (const [metric, minimum] of Object.entries(thresholds)) {
+        const actual = summary[metric].pct;
+
+        console.log(`${metric}: ${actual}% (minimum ${minimum}%)`);
+
+        if (typeof actual !== 'number' || actual < minimum) {
+            failures.push(`${metric}: ${actual}% < ${minimum}%`);
+        }
+    }
+
+    if (failures.length > 0) {
+        console.error('\nFrontend coverage thresholds not met:');
+        failures.forEach(failure => console.error(failure));
+        process.exitCode = 1;
+    } else {
+        console.log('\nAll frontend coverage thresholds passed.');
+    }
 }
 
 generateCoverage().catch(error => {
