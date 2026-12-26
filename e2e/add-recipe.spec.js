@@ -212,4 +212,209 @@ test('should remove an additional ingredient', async ({ page }) => {
     await expect(
         page.locator('#ingredientsContainer .ingredient-row')
     ).toHaveCount(1);
+})
+test('should reject zero preparation time', async ({ page }) => {
+    await openAddModal(page);
+    await fillRecipe(page);
+
+    await page.locator('#recipeModal #prepTime').fill('0');
+
+    const dialogPromise = page.waitForEvent('dialog');
+
+    const clickPromise = page.locator('#recipeModal')
+        .getByRole('button', { name: 'Add New Recipe' })
+        .click();
+
+    const dialog = await dialogPromise;
+    const message = dialog.message();
+
+    await dialog.accept();
+    await clickPromise;
+
+    expect(message).toBe(
+        'Preparation time must be a number greater than 0!'
+    );
+
+    await expect(page.locator('#recipeModal')).toBeVisible();
+});
+test('should reject an invalid owner email', async ({ page }) => {
+    await openAddModal(page);
+    await fillRecipe(page);
+
+    await page.locator('#recipeModal #owner').fill('invalid-email');
+
+    const dialogPromise = page.waitForEvent('dialog');
+
+    const clickPromise = page.locator('#recipeModal')
+        .getByRole('button', { name: 'Add New Recipe' })
+        .click();
+
+    const dialog = await dialogPromise;
+    const message = dialog.message();
+
+    await dialog.accept();
+    await clickPromise;
+
+    expect(message).toBe(
+        'Please enter a valid email address for owner!'
+    );
+
+    await expect(page.locator('#recipeModal')).toBeVisible();
+});
+test('should reject missing ingredient details', async ({ page }) => {
+    await openAddModal(page);
+    await fillRecipe(page);
+
+    await page.locator('#recipeModal .ing-name').first().fill('');
+
+    const dialogPromise = page.waitForEvent('dialog');
+
+    const clickPromise = page.locator('#recipeModal')
+        .getByRole('button', { name: 'Add New Recipe' })
+        .click();
+
+    const dialog = await dialogPromise;
+    const message = dialog.message();
+
+    await dialog.accept();
+    await clickPromise;
+
+    expect(message).toBe('All ingredient fields are required!');
+});
+test('should reject zero ingredient quantity', async ({ page }) => {
+    await openAddModal(page);
+    await fillRecipe(page);
+
+    await page.locator('#recipeModal .ing-quantity').first().fill('0');
+
+    const dialogPromise = page.waitForEvent('dialog');
+
+    const clickPromise = page.locator('#recipeModal')
+        .getByRole('button', { name: 'Add New Recipe' })
+        .click();
+
+    const dialog = await dialogPromise;
+    const message = dialog.message();
+
+    await dialog.accept();
+    await clickPromise;
+
+    expect(message).toBe(
+        'Ingredient quantity must be greater than 0!'
+    );
+});
+test('should reject duplicate ingredients', async ({ page }) => {
+    await openAddModal(page);
+    await fillRecipe(page);
+
+    await page.locator('#recipeModal')
+        .getByRole('button', {
+            name: '+ Add Another Ingredient'
+        }).click();
+
+    const secondRow = page.locator(
+        '#ingredientsContainer .ingredient-row'
+    ).nth(1);
+
+    await secondRow.locator('.ing-name').fill('flour');
+    await secondRow.locator('.ing-quantity').fill('100');
+    await secondRow.locator('.ing-unit').fill('g');
+
+    const dialogPromise = page.waitForEvent('dialog');
+
+    const clickPromise = page.locator('#recipeModal')
+        .getByRole('button', { name: 'Add New Recipe' })
+        .click();
+
+    const dialog = await dialogPromise;
+    const message = dialog.message();
+
+    await dialog.accept();
+    await clickPromise;
+
+    expect(message).toBe(
+        'Duplicate ingredients are not allowed!'
+    );
+});
+test('should display a server error', async ({ page }) => {
+    await page.route('**/add-recipe', route => {
+        return route.fulfill({
+            status: 500,
+            contentType: 'application/json',
+            body: JSON.stringify({
+                message: 'Unable to save recipe'
+            })
+        });
+    });
+
+    await openAddModal(page);
+    await fillRecipe(page);
+
+    const dialogPromise = page.waitForEvent('dialog');
+
+    const clickPromise = page.locator('#recipeModal')
+        .getByRole('button', { name: 'Add New Recipe' })
+        .click();
+
+    const dialog = await dialogPromise;
+    const message = dialog.message();
+
+    await dialog.accept();
+    await clickPromise;
+
+    expect(message).toBe(
+        'Unable to add recipe! Unable to save recipe'
+    );
+
+    await expect(page.locator('#recipeModal')).toBeVisible();
+});
+test('should display a connection error', async ({ page }) => {
+    await page.route('**/add-recipe', route => route.abort());
+
+    await openAddModal(page);
+    await fillRecipe(page);
+
+    const dialogPromise = page.waitForEvent('dialog');
+
+    const clickPromise = page.locator('#recipeModal')
+        .getByRole('button', { name: 'Add New Recipe' })
+        .click();
+
+    const dialog = await dialogPromise;
+    const message = dialog.message();
+
+    await dialog.accept();
+    await clickPromise;
+
+    expect(message).toBe(
+        'Unable to add recipe: could not connect to the server.'
+    );
+});
+test('should handle an invalid server response', async ({ page }) => {
+    await page.route('**/add-recipe', route => {
+        return route.fulfill({
+            status: 200,
+            contentType: 'text/plain',
+            body: 'Invalid JSON'
+        });
+    });
+
+    await openAddModal(page);
+    await fillRecipe(page);
+
+    const dialogPromise = page.waitForEvent('dialog');
+
+    const clickPromise = page.locator('#recipeModal')
+        .getByRole('button', { name: 'Add New Recipe' })
+        .click();
+
+    const dialog = await dialogPromise;
+    const message = dialog.message();
+
+    await dialog.accept();
+    await clickPromise;
+
+    expect(message).toBe(
+        'Unable to add recipe: the server returned an invalid response.'
+    );
 });
